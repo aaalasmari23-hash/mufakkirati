@@ -380,6 +380,26 @@ input[type=date]{text-align:center}
 .catTag svg{width:15px;height:15px}
 .obj .acts .ed2{width:56px;flex:none;border-radius:16px;background:var(--sand2);color:var(--olive);display:grid;place-items:center}
 
+/* المواعيد */
+.ev{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);width:100%;text-align:right}
+.ev:first-of-type{border-top:0;padding-top:4px}
+.ev .dt{width:58px;flex:none;text-align:center;border-radius:14px;background:var(--sand2);padding:6px 0;line-height:1.2}
+.ev .dt b{display:block;font-size:20px;color:var(--olive)}.ev .dt span{font-size:12px;color:var(--muted)}
+.ev.today .dt{background:var(--olive)}.ev.today .dt b,.ev.today .dt span{color:#fff}
+.ev .tx{flex:1;min-width:0}.ev .tx b{display:block;font-size:19px;font-weight:600}.ev .tx span{font-size:15px;color:var(--muted)}
+.ev .ed{color:var(--olive)}
+.ev.past{opacity:.6}
+.cal .evd{width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.cal .dots2{display:flex;gap:3px;height:6px}
+.cal .fut{background:var(--card);border:1px solid var(--line)}
+.dayHead{text-align:center;margin-bottom:14px}.dayHead b{display:block;font-size:22px}.dayHead span{color:var(--muted);font-size:15px}
+
+[hidden]{display:none!important}
+.two>*{min-width:0}
+input{min-width:0;max-width:100%}
+input[type=time],input[type=date]{min-height:56px}
+.two .btn{white-space:nowrap;font-size:17px;padding:0 10px}
+
 /* الوضع المبسّط */
 body.simple .adv{display:none!important}
 body.simple .btn{min-height:68px;font-size:21px}
@@ -408,6 +428,7 @@ body.simple .dose .tx b{font-size:24px}
   <div class="card"><div class="qp" id="qp"></div></div>
 
   <div id="homeMeds"></div>
+  <div id="homeEvents"></div>
 
   <div class="sect adv">ملخص اليوم</div>
   <div class="card summary adv">
@@ -437,12 +458,13 @@ body.simple .dose .tx b{font-size:24px}
 <!-- ============ يومي ============ -->
 <section id="today" class="view" hidden>
   <div class="head"><div><h1>يومي</h1><div class="sub" id="todaySub"></div></div>
-    <button class="round press adv" onclick="openCalendar()" aria-label="التقويم" data-i="cal"></button></div>
+    <button class="round press" onclick="openCalendar()" aria-label="التقويم والمواعيد" data-i="cal"></button></div>
   <div class="daynav">
     <button onclick="shiftDay(-1)" aria-label="اليوم السابق" data-i="chev" class="rot"></button>
     <div id="dayLbl"></div>
     <button id="nextDay" onclick="shiftDay(1)" aria-label="اليوم التالي" data-i="chev"></button>
   </div>
+  <div id="todayEvents"></div>
   <div class="sect">الصلاة</div>
   <div class="list" id="lPray"></div>
   <div class="sect">الوجبات</div>
@@ -450,22 +472,50 @@ body.simple .dose .tx b{font-size:24px}
   <div class="sect"><span>السجل</span></div>
   <div class="card" id="timeline"></div>
   <div style="margin-top:12px" id="noteBtnWrap"><button class="btn soft press" onclick="addNote()"><span data-i="note"></span>أضف شي سويته</button></div>
-  <div style="margin-top:12px"><button class="btn line press" onclick="openCalendar()"><span data-i="cal"></span>التقويم والملخصات</button></div>
+  <div style="margin-top:12px"><button class="btn line press" onclick="openCalendar()"><span data-i="cal"></span>التقويم والمواعيد</button></div>
 </section>
 
 <!-- ============ التقويم ============ -->
 <section id="calendar" class="view" hidden>
-  <div class="head"><button class="round press" onclick="go('today')" aria-label="رجوع" data-i="back"></button><h1 style="flex:1">التقويم</h1></div>
+  <div class="head"><button class="round press" onclick="go('today')" aria-label="رجوع" data-i="back"></button><h1 style="flex:1">التقويم</h1>
+    <button class="round fill press" onclick="editEvent(null)" aria-label="إضافة موعد" data-i="plus"></button></div>
   <div class="card">
     <div class="calHead"><button onclick="shiftMonth(-1)" aria-label="الشهر السابق" data-i="chevR"></button><div><b id="calT"></b><span id="calH"></span></div><button id="calNext" onclick="shiftMonth(1)" aria-label="الشهر التالي" data-i="chev"></button></div>
     <div class="cal" id="calGrid"></div>
-    <div class="legend"><span><i style="background:#eef0e4"></i>صلاة أو صلاتين</span><span><i style="background:#d9dfc6"></i>٣–٤</span><span><i style="background:var(--olive2)"></i>كل الصلوات</span><span><i style="background:var(--clay);border-radius:50%;width:8px;height:8px"></i>دواء مسجّل</span></div>
+    <div class="legend"><span><i style="background:#eef0e4"></i>صلاة أو صلاتين</span><span><i style="background:#d9dfc6"></i>٣–٤</span><span><i style="background:var(--olive2)"></i>كل الصلوات</span><span><i style="background:var(--clay);border-radius:50%;width:8px;height:8px"></i>دواء مسجّل</span><span><i style="background:var(--gold);border-radius:50%;width:8px;height:8px"></i>موعد</span></div>
   </div>
-  <p class="fine center">اضغط على أي يوم عشان تشوف تفاصيله.</p>
+  <p class="fine center">اضغط على أي يوم عشان تشوف تفاصيله أو تضيف موعد.</p>
+  <div class="sect">المواعيد القادمة</div>
+  <div class="card" id="calUpcoming"></div>
   <div class="sect">آخر ٧ أيام</div>
   <div class="card"><div class="stat" id="sumWeek"></div></div>
   <div class="sect" id="sumMonthT">هذا الشهر</div>
   <div class="card"><div class="stat" id="sumMonth"></div></div>
+</section>
+
+<!-- ============ يوم في التقويم ============ -->
+<section id="dayView" class="view" hidden>
+  <div class="head"><button class="round press" onclick="go('calendar')" aria-label="رجوع" data-i="back"></button><h1 style="flex:1">تفاصيل اليوم</h1></div>
+  <div class="card dayHead"><b id="dvT"></b><span id="dvH"></span></div>
+  <div class="sect">المواعيد</div>
+  <div class="card" id="dvEvents"></div>
+  <div style="margin-top:12px"><button class="btn pri press" onclick="editEvent(null,dvDay)"><span data-i="plus"></span>إضافة موعد في هذا اليوم</button></div>
+  <div id="dvLogWrap" style="margin-top:12px"><button class="btn line press" onclick="openDay(dvDay)"><span data-i="list"></span>سجل هذا اليوم (الصلوات والأدوية)</button></div>
+</section>
+
+<section id="evForm" class="view" hidden>
+  <div class="head"><button class="round press" onclick="go(evBack)" aria-label="رجوع" data-i="back"></button><h1 id="evFormTitle" style="flex:1">موعد جديد</h1></div>
+  <div class="card">
+    <div class="field"><label for="eTitle">وش الموعد؟</label><input id="eTitle" placeholder="مثال: موعد المستشفى، زيارة، اجتماع" autocomplete="off"></div>
+    <div class="two"><div class="field"><label for="eDate">اليوم</label><input type="date" id="eDate"></div>
+    <div class="field"><label for="eTime">الساعة <span class="muted" style="font-weight:400">(اختياري)</span></label><input type="time" id="eTime"></div></div>
+    <div class="field" style="margin:0"><label for="eNote">المكان أو ملاحظة <span class="muted" style="font-weight:400">(اختياري)</span></label><input id="eNote" placeholder="مثال: مستشفى الملك فهد، الدور الثاني" autocomplete="off"></div>
+  </div>
+  <div class="sect">التذكير</div>
+  <div class="card"><div class="seg" id="eRemind" style="flex-wrap:wrap"></div>
+    <p class="fine">يطلع التذكير داخل التطبيق، وكإشعار إذا كانت التنبيهات مفعّلة من الإعدادات.</p></div>
+  <button class="btn danger" id="eDel" onclick="deleteEvent()" style="margin-top:20px"><span data-i="trash"></span>حذف هذا الموعد</button>
+  <div class="bottomBar"><div><button class="btn pri press" onclick="saveEvent()"><span data-i="check"></span>حفظ</button></div></div>
 </section>
 
 <!-- ============ أدويتي ============ -->
@@ -606,7 +656,7 @@ body.simple .dose .tx b{font-size:24px}
 
   <div class="sect">الخصوصية</div>
   <div class="note"><span data-i="shield"></span><div>كل معلوماتك محفوظة في هذا الجوال فقط، والتطبيق يشتغل بدون إنترنت وما يرسل شي لأي مكان.</div></div>
-  <div class="ver">مفكرتي · الإصدار ٥</div>
+  <div class="ver">مفكرتي · الإصدار ٦</div>
 </section>
 
 <nav class="tabs" id="tabs"><div>
@@ -634,8 +684,8 @@ const ic = (n,cls='') => `<svg class="i ${cls}" viewBox="0 0 24 24" fill="none" 
 const fillIcons = (root=document) => root.querySelectorAll('[data-i]').forEach(el=>{ if(!el.dataset.done){ el.insertAdjacentHTML('afterbegin', ic(el.dataset.i)); el.dataset.done=1; } });
 
 /* أسماء قاعدة البيانات والمخازن كما هي بدون تغيير */
-const STORES = ['logs','meds','doses','places','settings'];
-const SCHEMA = 2;              /* إصدار بنية البيانات (إضافات اختيارية فقط) */
+const STORES = ['logs','meds','doses','places','settings','events'];
+const SCHEMA = 3;              /* إصدار بنية البيانات (إضافات اختيارية فقط) */
 const PRAY = ['الفجر','الظهر','العصر','المغرب','العشاء'];
 const FOOD = ['الفطور','الغدا','العشا'];
 const PICON = {'الفجر':'sunrise','الظهر':'sun','العصر':'cloudsun','المغرب':'sunset','العشاء':'moon','الفطور':'food','الغدا':'food','العشا':'food'};
@@ -643,7 +693,7 @@ const CATS = ['مفاتيح','أوراق ومستندات','نظارات','جو�
 
 /* ---------- قاعدة البيانات ---------- */
 let db;
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('mufakkirati',1);
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('mufakkirati',2);   /* الإصدار ٢ يضيف مخزن events فقط، والباقي يبقى كما هو */
   r.onupgradeneeded=()=>{const d=r.result;STORES.forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'})})};
   r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
 function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode);const req=fn(t.objectStore(store));
@@ -701,8 +751,8 @@ let tT;function toast(m){if(shRes)return;const t=$('toast');t.innerHTML=ic('done
 
 /* ---------- التنقل ---------- */
 let cur='home';
-const FORMS=['medForm','placeForm'];
-const TABOF={calendar:'today',medHistory:'meds',adhkar:'home',adhkarRead:'home',breath:'home',settings:'home'};
+const FORMS=['medForm','placeForm','evForm'];
+const TABOF={calendar:'today',dayView:'today',medHistory:'meds',adhkar:'home',adhkarRead:'home',breath:'home',settings:'home'};
 async function go(v){
   if(v!=='placeForm')stopRecIfAny();stopAudio();if(v!=='breath')stopBreath(true);
   cur=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!==v);
@@ -712,7 +762,7 @@ async function go(v){
   scrollTo(0,0);await render();
 }
 async function render(){
-  const R={home:renderHome,today:renderToday,meds:renderMeds,places:renderPlaces,calendar:renderCalendar,medHistory:renderHistory,
+  const R={dayView:renderDayView,home:renderHome,today:renderToday,meds:renderMeds,places:renderPlaces,calendar:renderCalendar,medHistory:renderHistory,
     adhkar:renderZSets,adhkarRead:renderZRead,breath:renderBreath,settings:renderSettings};
   if(R[cur])return R[cur]();
 }
@@ -752,6 +802,7 @@ async function renderHome(){
     h+='</div>';
   }
   $('homeMeds').innerHTML=h;
+  await renderHomeEvents();
   $('tToday').textContent=`${fNum(pr)} من ${fNum(5)} صلوات`;
   $('tMeds').textContent=ds.length?(left.length?`باقي ${fNum(left.length)} اليوم`:'اكتملت اليوم'):'أضف أدويتك';
   const pc=(await all('places')).filter(p=>!p.found).length;$('tPlaces').textContent=pc?`${fNum(pc)} أغراض مسجّلة`:'سجّل أماكن أغراضك';
@@ -802,6 +853,8 @@ async function renderToday(){
     <span class="ck">${ic('check')}</span><span class="ico">${ic(PICON[x])}</span><span class="nm">${x}</span><span class="tm">${l?fTime(l.at):''}</span></button>`}).join('');
   $('lPray').innerHTML=rows(PRAY);$('lFood').innerHTML=rows(FOOD);
   $('noteBtnWrap').hidden=!isToday;
+  const tev=(await all('events')).filter(e=>e.date===k).sort(evSort);
+  $('todayEvents').innerHTML=tev.length?`<div class="sect">مواعيد اليوم</div><div class="card">${tev.map(evRow).join('')}</div>`:'';
   // الجرعات المسجلة لهذا اليوم تظهر في السجل أيضاً
   const doses=(await all('doses')).filter(d=>d.day===k),meds=Object.fromEntries((await all('meds')).map(m=>[m.id,m]));
   const ev=[...logs.map(l=>({at:l.at,label:l.label,id:l.id,note:l.note})),...doses.map(d=>({at:d.at,label:'دواء: '+(d.name||(meds[d.id.split('|')[1]]||{}).name||'دواء')}))].sort((a,b)=>a.at-b.at);
@@ -822,7 +875,7 @@ async function delNote(id){if(await ask({title:'حذف هذا التسجيل؟',
 /* ---------- التقويم والملخصات ---------- */
 let calMonth=new Date();calMonth.setDate(1);
 function openCalendar(){calMonth=new Date(viewDay);calMonth.setDate(1);go('calendar')}
-function shiftMonth(n){const d=new Date(calMonth);d.setMonth(d.getMonth()+n);if(d>new Date())return;calMonth=d;renderCalendar()}
+function shiftMonth(n){const d=new Date(calMonth);d.setMonth(d.getMonth()+n);const lim=new Date();lim.setMonth(lim.getMonth()+24);if(d>lim)return;calMonth=d;renderCalendar()}
 function openDay(k){viewDay=keyToDate(k);go('today')}
 async function dayStats(){
   const logs=await all('logs'),doses=await all('doses'),st={};
@@ -841,7 +894,8 @@ async function renderCalendar(){
   $('calT').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{month:'long',year:'numeric'}).format(calMonth);
   const last=new Date(y,m+1,0);
   $('calH').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long'}).format(calMonth)+' – '+new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long',year:'numeric'}).format(last);
-  const nm=new Date(y,m+1,1);$('calNext').disabled=nm>new Date();
+  $('calNext').disabled=false;
+  const evs=await all('events'),evDays=new Set(evs.map(e=>e.date));
   const wd=['أحد','إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
   let h=wd.map(w=>`<div class="wd">${w}</div>`).join('');
   for(let i=0;i<calMonth.getDay();i++)h+='<span></span>';
@@ -849,13 +903,72 @@ async function renderCalendar(){
   for(let d=1;d<=last.getDate();d++){
     const k=dayKey(new Date(y,m,d)),s=st[k]||{pr:0,ds:0},fut=k>today;if(!fut)monthKeys.push(k);
     const lv=s.pr>=5?'l3':s.pr>=3?'l2':s.pr>=1?'l1':'';
-    h+=`<button class="${lv} ${k===today?'td':''}" ${fut?'disabled':`onclick="openDay('${k}')"`} aria-label="${fDate(new Date(y,m,d))}">${fNum(d)}${s.ds?'<span class="dot"></span>':''}</button>`;
+    h+=`<button class="${fut?'fut':lv} ${k===today?'td':''}" onclick="openCalDay('${k}')" aria-label="${fDate(new Date(y,m,d))}${evDays.has(k)?' — فيه موعد':''}">${fNum(d)}<span class="dots2">${s.ds?'<span class="dot"></span>':''}${evDays.has(k)?'<span class="evd"></span>':''}</span></button>`;
   }
   $('calGrid').innerHTML=h;
   const wk=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);wk.push(dayKey(d))}
   $('sumWeek').innerHTML=statHTML(sumRange(st,wk));
   $('sumMonthT').textContent=new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{month:'long'}).format(calMonth)+(monthKeys.length<last.getDate()?' حتى اليوم':'');
   $('sumMonth').innerHTML=statHTML(sumRange(st,monthKeys));
+  const up=evs.filter(e=>e.date>=today).sort(evSort);
+  $('calUpcoming').innerHTML=up.length?up.slice(0,8).map(evRow).join(''):`<div class="muted center">ما عندك مواعيد قادمة.</div><button class="btn soft press" style="margin-top:12px" onclick="editEvent(null)">${ic('plus')}إضافة موعد</button>`;
+}
+
+/* ---------- المواعيد ---------- */
+const REMINDS=[[-1,'بدون'],[0,'بوقته'],[60,'قبل بساعة'],[1440,'قبل بيوم']];
+const evSort=(a,b)=>(a.date+(a.time||'99:99')).localeCompare(b.date+(b.time||'99:99'));
+const evWhen=e=>{const t=dayKey(),tm=new Date();tm.setDate(tm.getDate()+1);
+  const d=e.date===t?'اليوم':e.date===dayKey(tm)?'بكرة':fShort(keyToDate(e.date));return d+(e.time?` · ${fHM(e.time)}`:'')};
+function evRow(e){const d=keyToDate(e.date),t=dayKey();
+  return `<button class="ev press ${e.date===t?'today':''} ${e.date<t?'past':''}" onclick="editEvent('${e.id}')"><span class="dt"><b>${fNum(d.getDate())}</b><span>${new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{month:'short'}).format(d)}</span></span>
+    <span class="tx"><b>${esc(e.title)}</b><span>${evWhen(e)}${e.note?' · '+esc(e.note):''}</span></span><span class="ed">${ic('edit')}</span></button>`}
+async function renderHomeEvents(){
+  const t=dayKey(),up=(await all('events')).filter(e=>e.date>=t).sort(evSort).slice(0,3);
+  $('homeEvents').innerHTML=`<div class="sect">مواعيدي</div><div class="card">${up.length?up.map(evRow).join(''):'<div class="muted center">ما عندك مواعيد قادمة.</div>'}
+    <div class="two" style="margin-top:12px"><button class="btn soft press" onclick="editEvent(null)">${ic('plus')}موعد جديد</button><button class="btn line press" onclick="openCalendar()">${ic('cal')}التقويم</button></div></div>`;
+}
+let dvDay=dayKey(),editingEv=null,evRem=60,evBack='calendar';
+function openCalDay(k){dvDay=k;go('dayView')}
+async function renderDayView(){
+  const d=keyToDate(dvDay);$('dvT').textContent=dvDay===dayKey()?'اليوم · '+fShort(d):fGreg(d);$('dvH').textContent=fHijri(d);
+  const ev=(await all('events')).filter(e=>e.date===dvDay).sort(evSort);
+  $('dvEvents').innerHTML=ev.length?ev.map(evRow).join(''):'<div class="muted center">ما فيه مواعيد في هذا اليوم.</div>';
+  $('dvLogWrap').hidden=dvDay>dayKey();
+}
+function renderRemind(){$('eRemind').innerHTML=REMINDS.map(([v,l])=>`<button class="${evRem===v?'on':''}" onclick="evRem=${v};renderRemind()">${l}</button>`).join('')}
+async function editEvent(id,day){
+  const e=id?await get('events',id):null;editingEv=e;evBack=cur==='evForm'?evBack:cur;
+  $('evFormTitle').textContent=e?'تعديل الموعد':'موعد جديد';
+  $('eTitle').value=e?e.title:'';$('eDate').value=e?e.date:(day||(cur==='dayView'?dvDay:dayKey()));
+  $('eTime').value=e?e.time||'':'';$('eNote').value=e?e.note||'':'';evRem=e?(e.remind??-1):60;renderRemind();
+  $('eDel').hidden=!e;go('evForm');
+}
+async function saveEvent(){
+  const title=$('eTitle').value.trim();if(!title){$('eTitle').focus();return toast('اكتب وش الموعد')}
+  const date=$('eDate').value;if(!date)return toast('اختر يوم الموعد');
+  const base=editingEv?{...editingEv}:{id:'e'+Date.now(),at:Date.now()};
+  const changed=!editingEv||editingEv.date!==date||editingEv.time!==$('eTime').value||editingEv.remind!==evRem;
+  Object.assign(base,{title,date,time:$('eTime').value||'',note:$('eNote').value.trim(),remind:evRem});
+  if(changed)delete base.reminded;
+  await put('events',base);toast('تم حفظ الموعد');
+  if(evBack==='dayView')dvDay=date;go(evBack||'calendar');
+}
+async function deleteEvent(){if(editingEv&&await ask({title:`حذف "${editingEv.title}"؟`,msg:'بينحذف الموعد من التقويم.',ok:'حذف',danger:true})){await del('events',editingEv.id);toast('انحذف الموعد');go(evBack||'calendar')}}
+async function checkEventReminders(){
+  const now=Date.now(),evs=await all('events');
+  for(const e of evs){
+    if(e.remind===undefined||e.remind<0||e.reminded)continue;
+    const [h,m]=(e.time||'09:00').split(':'),dt=keyToDate(e.date);dt.setHours(+h,+m,0,0);
+    const due=dt.getTime()-e.remind*60000;
+    if(now<due||now-due>2*3600000)continue;
+    e.reminded=true;await put('events',e);
+    const body=`${e.title} — ${evWhen(e)}${e.note?' · '+e.note:''}`;
+    if(S.notif&&'Notification'in window&&Notification.permission==='granted'){
+      try{if(swReg)await swReg.showNotification('تذكير بموعد',{body,icon:'icon-192.png',tag:e.id,lang:'ar',dir:'rtl'});else new Notification('تذكير بموعد',{body,icon:'icon-192.png',tag:e.id})}catch(_){}
+    }
+    if(!document.hidden){if(shRes){toast('تذكير: '+e.title)}else await ask({title:'تذكير بموعد',msg:body,ok:'تمام',cancel:''})}
+    return;
+  }
 }
 
 /* ---------- الأدوية ---------- */
@@ -1121,10 +1234,10 @@ function validateBackup(d){
   const v=d.v||1;if(typeof v!=='number'||v<1)E.push('رقم إصدار النسخة غير صحيح.');if(v>SCHEMA)E.push('النسخة من إصدار أحدث من هذا التطبيق. حدّث التطبيق أول.');
   const req={logs:o=>typeof o.day==='string'&&typeof o.label==='string'&&typeof o.at==='number',
     meds:o=>typeof o.name==='string'&&Array.isArray(o.times),doses:o=>typeof o.day==='string'&&typeof o.at==='number',
-    places:o=>typeof o.at==='number',settings:()=>true};
-  const NM={logs:'السجل اليومي',meds:'الأدوية',doses:'الجرعات',places:'الأغراض',settings:'الإعدادات'};
+    places:o=>typeof o.at==='number',settings:()=>true,events:o=>typeof o.title==='string'&&typeof o.date==='string'};
+  const NM={logs:'السجل اليومي',meds:'الأدوية',doses:'الجرعات',places:'الأغراض',settings:'الإعدادات',events:'المواعيد'};
   for(const s of STORES){
-    if(d[s]===undefined){if(s!=='settings')E.push(`قسم ${NM[s]} ناقص في الملف.`);continue}
+    if(d[s]===undefined){if(s!=='settings'&&s!=='events')E.push(`قسم ${NM[s]} ناقص في الملف.`);continue}
     if(!Array.isArray(d[s])){E.push(`قسم ${NM[s]} تالف.`);continue}
     const ids=new Set();let bad=0;
     d[s].forEach(o=>{if(!o||typeof o!=='object'||typeof o.id!=='string'||ids.has(o.id)||!req[s](o))bad++;else ids.add(o.id)});
@@ -1133,7 +1246,7 @@ function validateBackup(d){
   return E;
 }
 function migrateBackup(d){/* v1 → v2: نفس البنية، الحقول الجديدة اختيارية */
-  d.settings=d.settings||[];d.v=SCHEMA;return d}
+  d.settings=d.settings||[];d.events=d.events||[];d.v=SCHEMA;return d}   /* النسخ القديمة ما فيها مواعيد */
 function restoreAll(d){return new Promise((res,rej)=>{let t;
   try{t=db.transaction(STORES,'readwrite')}catch(e){return rej(e)}
   t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'));
@@ -1144,7 +1257,7 @@ async function importData(inp){const f=inp.files[0];inp.value='';if(!f)return;
   const errs=validateBackup(d);
   if(errs.length)return ask({title:'ما تم الاسترجاع',msg:errs.slice(0,3).join('\n')+'\n\nمعلوماتك الحالية ما تغيّرت.',ok:'تمام',cancel:''});
   d=migrateBackup(d);
-  const msg=`النسخة محفوظة بتاريخ ${fShort(new Date(d.at||Date.now()))}، وفيها:\n${fNum(d.meds.length)} أدوية · ${fNum(d.places.length)} أغراض · ${fNum(d.logs.length)} تسجيلات\n\nبيتم استبدال كل المعلومات الحالية.`;
+  const msg=`النسخة محفوظة بتاريخ ${fShort(new Date(d.at||Date.now()))}، وفيها:\n${fNum(d.meds.length)} أدوية · ${fNum(d.places.length)} أغراض · ${fNum(d.events.length)} مواعيد · ${fNum(d.logs.length)} تسجيلات\n\nبيتم استبدال كل المعلومات الحالية.`;
   if(!await ask({title:'متأكد؟',msg,ok:'نعم، استرجع',danger:true}))return;
   try{await restoreAll(d)}catch(e){return ask({title:'صار خطأ',msg:'ما اكتمل الاسترجاع، ومعلوماتك الحالية بقت مثل ما هي بدون أي تغيير.',ok:'تمام',cancel:''})}
   for(const k of Object.keys(S))delete S[k];await loadSettings();await migrate();applyDisplay();qIdx=null;toast('تم الاسترجاع');go('home')}
@@ -1159,8 +1272,8 @@ async function importData(inp){const f=inp.files[0];inp.value='';if(!f)return;
   let lastDay=dayKey();
   setInterval(async()=>{tick();const k=dayKey();
     if(k!==lastDay){lastDay=k;viewDay=new Date();qIdx=null;render()}else if((cur==='home'||cur==='meds')&&!shRes)render();
-    checkReminders()},30000);
-  setTimeout(checkReminders,2500);
+    checkReminders();checkEventReminders()},30000);
+  setTimeout(()=>{checkReminders().then(checkEventReminders)},2500);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){viewDay=new Date();render();checkReminders()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet(null)});
   const local=['localhost','127.0.0.1'].includes(location.hostname);
